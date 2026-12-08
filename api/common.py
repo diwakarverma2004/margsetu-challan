@@ -41,8 +41,11 @@ def clear_cookie():
 
 def identity(req):
     try:
+        session = req.headers.get("x-margsetu-session", "")
         authorization = req.headers.get("authorization", "")
-        if authorization.startswith("Bearer "):
+        if session:
+            token = session
+        elif authorization.startswith("Bearer "):
             token = authorization[7:]
         else:
             cookies = SimpleCookie()
