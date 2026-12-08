@@ -18,7 +18,10 @@ function notice(message) {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch("/api/" + path, {cache: "no-store", ...options});
+  const session = sessionStorage.getItem("margsetu.session");
+  const headers = new Headers(options.headers || {});
+  if (session) headers.set("Authorization", "Bearer " + session);
+  const response = await fetch("/api/" + path, {cache: "no-store", ...options, headers});
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.error || "Service unavailable. Check the Azure app settings.");
@@ -31,6 +34,7 @@ async function endSession() {
     sessionStorage.removeItem("margsetu.demo.role");
   } else {
     try {
+      sessionStorage.removeItem("margsetu.session");
       await api("logout", {method: "POST"});
     } catch (error) {
       notice(error.message);
@@ -95,6 +99,8 @@ function showLogin(role, register = false) {
           body: JSON.stringify({email, password})
         });
         if (result.role !== role) throw new Error("This account belongs to the " + result.role + " workspace.");
+        if (!result.session) throw new Error("Sign-in session was not created. Please try again.");
+        sessionStorage.setItem("margsetu.session", result.session);
       }
       await enter(role);
     } catch (error) {
