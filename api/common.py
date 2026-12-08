@@ -34,10 +34,10 @@ def session_cookie(uid, role):
     payload = base64.urlsafe_b64encode(json.dumps({"id": uid, "role": role,
         "exp": int(time.time()) + SESSION_SECONDS}, separators=(",", ":")).encode()).decode().rstrip("=")
     signature = hmac.new(os.environ["SESSION_SECRET"].encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return f"margsetu_session={payload}.{signature}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age={SESSION_SECONDS}"
+    return f"margsetu_session={payload}.{signature}; HttpOnly; Secure; Path=/; Max-Age={SESSION_SECONDS}"
 
 def clear_cookie():
-    return "margsetu_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
+    return "margsetu_session=; HttpOnly; Secure; Path=/; Max-Age=0"
 
 def identity(req):
     try:
