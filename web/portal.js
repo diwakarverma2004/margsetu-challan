@@ -20,7 +20,7 @@ function notice(message) {
 async function api(path, options = {}) {
   const session = sessionStorage.getItem("margsetu.session");
   const headers = new Headers(options.headers || {});
-  if (session) headers.set("Authorization", "Bearer " + session);
+  if (session) headers.set("X-Margsetu-Session", session);
   const response = await fetch("/api/" + path, {cache: "no-store", ...options, headers});
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
