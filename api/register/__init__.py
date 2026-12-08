@@ -1,7 +1,7 @@
 import secrets
 import uuid
 from azure.core.exceptions import ResourceExistsError
-from common import credentials, email_key, password_hash, reply, session_cookie, table
+from common import credentials, email_key, password_hash, reply, session_token, table
 import os
 
 def main(req):
@@ -19,4 +19,4 @@ def main(req):
         table("Users").create_entity(entity)
     except ResourceExistsError:
         return reply({"error": "Account already exists. Sign in instead."}, 409)
-    return reply({"role": "citizen", "citizen": uid}, 201, session_cookie(uid, "citizen"))
+    return reply({"role": "citizen", "citizen": uid, "session": session_token(uid, "citizen")}, 201)
