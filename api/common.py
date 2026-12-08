@@ -30,20 +30,24 @@ def password_hash(password, salt):
 def email_key(email):
     return hashlib.sha256(email.encode()).hexdigest()
 
-def session_cookie(uid, role):
+def session_token(uid, role):
     payload = base64.urlsafe_b64encode(json.dumps({"id": uid, "role": role,
         "exp": int(time.time()) + SESSION_SECONDS}, separators=(",", ":")).encode()).decode().rstrip("=")
     signature = hmac.new(os.environ["SESSION_SECRET"].encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return f"margsetu_session={payload}.{signature}; HttpOnly; Secure; Path=/; Max-Age={SESSION_SECONDS}"
+    return f"{payload}.{signature}"
 
 def clear_cookie():
     return "margsetu_session=; HttpOnly; Secure; Path=/; Max-Age=0"
 
 def identity(req):
     try:
-        cookies = SimpleCookie()
-        cookies.load(req.headers.get("cookie", ""))
-        token = cookies["margsetu_session"].value
+        authorization = req.headers.get("authorization", "")
+        if authorization.startswith("Bearer "):
+            token = authorization[7:]
+        else:
+            cookies = SimpleCookie()
+            cookies.load(req.headers.get("cookie", ""))
+            token = cookies["margsetu_session"].value
         payload, signature = token.rsplit(".", 1)
         expected = hmac.new(os.environ["SESSION_SECRET"].encode(), payload.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(signature, expected):
